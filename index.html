@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Учебный трекер дедлайнов семестра</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --border: #d8dee6;
+      --text: #161b22;
+      --muted: #4b5563;
+      --accent: #1d4ed8;
+      --accent-dark: #1e40af;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.45;
+    }
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    h1 {
+      margin: 0 0 18px;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 680px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat {
+      border: 1px solid var(--border);
+      padding: 12px;
+      background: #fafbfc;
+    }
+    .stat-label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .stat-val.danger { color: var(--danger); }
+    .stat-val.accent { color: var(--accent); }
+    .bar {
+      height: 10px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .progress-caption {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr 0.8fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 760px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    input, select, button {
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      margin-top: 12px;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .error-msg {
+      margin: 10px 0 0;
+      color: var(--danger);
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .task-item {
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #ffffff;
+    }
+    .task-item.urg-overdue { border-left: 4px solid var(--danger); background: var(--danger-bg); }
+    .task-item.urg-urgent { border-left: 4px solid var(--warn); background: var(--warn-bg); }
+    .task-item.urg-done { border-left: 4px solid var(--ok); background: var(--ok-bg); opacity: 0.85; }
+    .task-main { flex: 1 1 320px; }
+    .task-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .task-meta { font-size: 0.86rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #ffffff;
+    }
+    .tag.overdue { border-color: var(--danger); color: var(--danger); }
+    .tag.urgent { border-color: var(--warn); color: var(--warn); }
+    .tag.done { border-color: var(--ok); color: var(--ok); }
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-ghost {
+      background: #ffffff;
+      border-color: var(--border);
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+    .btn-del {
+      background: #ffffff;
+      border-color: var(--danger);
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.84rem;
+    }
+    .empty-state {
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Учебный трекер дедлайнов семестра</h1>
+
+  <section class="panel" aria-labelledby="summaryTitle">
+    <h2 id="summaryTitle">Сводка семестра</h2>
+    <div class="summary-grid">
+      <div class="stat">
+        <span class="stat-label">Прогресс по баллам</span>
+        <span class="stat-val accent" id="statPercent">0%</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Просрочено</span>
+        <span class="stat-val danger" id="statOverdue">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Срок в ближайшие 7 дней</span>
+        <span class="stat-val" id="statWeek">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Всего заданий</span>
+        <span class="stat-val" id="statTotal">0</span>
+      </div>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+      <div class="bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-caption" id="progressCaption">0% (0 из 0 баллов)</div>
+  </section>
+
+  <section class="panel" aria-labelledby="formTitle">
+    <h2 id="formTitle">Новое задание</h2>
+    <form id="taskForm" novalidate>
+      <div class="form-grid">
+        <label>Название
+          <input id="titleInput" type="text" placeholder="Например, Лаба 1: Графы" autocomplete="off">
+        </label>
+        <label>Предмет
+          <input id="subjectInput" type="text" list="subjectPresets" placeholder="Алгоритмы" autocomplete="off">
+          <datalist id="subjectPresets">
+            <option value="Алгоритмы"></option>
+            <option value="Операционные системы"></option>
+            <option value="Базы данных"></option>
+            <option value="Java Backend"></option>
+          </datalist>
+        </label>
+        <label>Срок сдачи
+          <input id="dateInput" type="text" placeholder="2026-12-31" autocomplete="off">
+        </label>
+        <label>Вес (баллы)
+          <input id="weightInput" type="text" inputmode="decimal" placeholder="20" autocomplete="off">
+        </label>
+        <label>Статус
+          <select id="statusInput">
+            <option value="todo">В работе</option>
+            <option value="review">На проверке</option>
+            <option value="done">Сдано</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit" class="btn-primary" id="addTaskBtn">Добавить задание</button>
+      <p class="error-msg" id="formError" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="listTitle">
+    <h2 id="listTitle">Список заданий</h2>
+    <div class="filters">
+      <label>Предмет
+        <select id="subjectFilter">
+          <option value="all">Все предметы</option>
+        </select>
+      </label>
+      <label>Статус
+        <select id="statusFilter">
+          <option value="all">Все статусы</option>
+          <option value="todo">В работе</option>
+          <option value="review">На проверке</option>
+          <option value="done">Сдано</option>
+        </select>
+      </label>
+    </div>
+    <ul class="task-list" id="taskList"></ul>
+  </section>
+</main>
+
+<script src="logic.js"></script>
+<script>
+(function () {
+  "use strict";
+  const L = window.StudyLogic;
+  const $ = id => document.getElementById(id);
+
+  let tasks = L.parseStoredTasks(localStorage.getItem(L.STORAGE_KEY));
+  let selectedSubject = "all";
+  let selectedStatus = "all";
+
+  function save() {
+    localStorage.setItem(L.STORAGE_KEY, JSON.stringify(tasks));
+  }
+
+  function renderSubjectFilter() {
+    const sel = $("subjectFilter");
+    const subjects = L.getSubjects(tasks);
+    if (selectedSubject !== "all" && !subjects.includes(selectedSubject)) {
+      selectedSubject = "all";
+    }
+    sel.innerHTML = "";
+    const optAll = document.createElement("option");
+    optAll.value = "all";
+    optAll.textContent = "Все предметы";
+    sel.appendChild(optAll);
+    for (let i = 0; i < subjects.length; i++) {
+      const opt = document.createElement("option");
+      opt.value = subjects[i];
+      opt.textContent = subjects[i];
+      sel.appendChild(opt);
+    }
+    sel.value = selectedSubject;
+  }
+
+  function renderSummary(today) {
+    const s = L.computeSummary(tasks, today);
+    $("statPercent").textContent = s.progressPercent + "%";
+    $("statOverdue").textContent = String(s.overdueCount);
+    $("statWeek").textContent = String(s.dueSoon7Count);
+    $("statTotal").textContent = String(s.totalCount);
+    $("progressFill").style.width = s.progressPercent + "%";
+    $("progressBar").setAttribute("aria-valuenow", String(s.progressPercent));
+    $("progressCaption").textContent =
+      s.progressPercent + "% (" + s.doneWeight + " из " + s.totalWeight + " баллов)";
+  }
+
+  function renderList(today) {
+    const ul = $("taskList");
+    ul.innerHTML = "";
+    const filtered = L.filterTasks(tasks, {
+      subject: selectedSubject,
+      status: selectedStatus
+    });
+    const sorted = L.sortTasks(filtered, today);
+
+    if (!sorted.length) {
+      const li = document.createElement("li");
+      li.className = "empty-state";
+      li.textContent =
+        tasks.length === 0
+          ? "Заданий пока нет. Добавьте первую работу выше."
+          : "По выбранным фильтрам заданий не найдено.";
+      ul.appendChild(li);
+      return;
+    }
+
+    for (let i = 0; i < sorted.length; i++) {
+      const t = sorted[i];
+      const urg = L.getUrgency(t, today);
+      const days = L.getDaysLeft(t.dueDate, today);
+
+      const li = document.createElement("li");
+      li.className = "task-item urg-" + urg;
+
+      const mainDiv = document.createElement("div");
+      mainDiv.className = "task-main";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "task-title";
+      titleEl.textContent = t.title;
+
+      const metaEl = document.createElement("div");
+      metaEl.className = "task-meta";
+
+      const subjSpan = document.createElement("span");
+      subjSpan.textContent = "Предмет: " + t.subject;
+
+      const dateSpan = document.createElement("span");
+      const dayNote =
+        t.status === "done"
+          ? ""
+          : days < 0
+            ? " (просрочено на " + Math.abs(days) + " дн.)"
+            : days === 0
+              ? " (сегодня)"
+              : " (через " + days + " дн.)";
+      dateSpan.textContent = "Срок: " + t.dueDate + dayNote;
+
+      const weightSpan = document.createElement("span");
+      weightSpan.textContent = "Вес: " + t.weight + " баллов";
+
+      const badge = document.createElement("span");
+      badge.className = "tag " + urg;
+      badge.textContent =
+        t.status === "done"
+          ? L.STATUS_LABELS.done
+          : L.STATUS_LABELS[t.status] + " · " + L.URGENCY_LABELS[urg];
+
+      metaEl.appendChild(subjSpan);
+      metaEl.appendChild(dateSpan);
+      metaEl.appendChild(weightSpan);
+      metaEl.appendChild(badge);
+      mainDiv.appendChild(titleEl);
+      mainDiv.appendChild(metaEl);
+
+      const actionsDiv = document.createElement("div");
+      actionsDiv.className = "task-actions";
+
+      const statusBtn = document.createElement("button");
+      statusBtn.type = "button";
+      statusBtn.className = "btn-ghost";
+      statusBtn.textContent = "Сменить статус";
+      statusBtn.addEventListener("click", function () {
+        t.status = L.nextStatus(t.status);
+        save();
+        render();
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-del";
+      delBtn.textContent = "Удалить";
+      delBtn.addEventListener("click", function () {
+        if (window.confirm("Удалить задание «" + t.title + "»?")) {
+          tasks = tasks.filter(function (x) { return x.id !== t.id; });
+          save();
+          render();
+        }
+      });
+
+      actionsDiv.appendChild(statusBtn);
+      actionsDiv.appendChild(delBtn);
+      li.appendChild(mainDiv);
+      li.appendChild(actionsDiv);
+      ul.appendChild(li);
+    }
+  }
+
+  function render() {
+    const today = L.todayDateString();
+    renderSubjectFilter();
+    renderSummary(today);
+    renderList(today);
+  }
+
+  $("taskForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const res = L.validateTaskInput({
+      title: $("titleInput").value,
+      subject: $("subjectInput").value,
+      dueDate: $("dateInput").value,
+      weight: $("weightInput").value,
+      status: $("statusInput").value
+    });
+    if (!res.ok) {
+      $("formError").textContent = res.error;
+      return;
+    }
+    $("formError").textContent = "";
+    tasks.push(res.task);
+    save();
+    $("titleInput").value = "";
+    $("weightInput").value = "";
+    render();
+  });
+
+  $("subjectFilter").addEventListener("change", function (e) {
+    selectedSubject = e.target.value;
+    render();
+  });
+
+  $("statusFilter").addEventListener("change", function (e) {
+    selectedStatus = e.target.value;
+    render();
+  });
+
+  $("dateInput").value = L.todayDateString();
+  render();
+})();
+</script>
+</body>
+</html>
