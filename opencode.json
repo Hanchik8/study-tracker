@@ -1,0 +1,34 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "permission": {
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow"
+    },
+    "edit": "ask",
+    "external_directory": "deny",
+    "bash": {
+      "*": "ask",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "node --test*": "allow",
+      "node --check*": "allow",
+      "rm *": "deny",
+      "del *": "deny",
+      "rd *": "deny",
+      "rmdir *": "deny",
+      "Remove-Item *": "deny",
+      "*Remove-Item*": "deny",
+      "git push *--force*": "deny",
+      "git push -f*": "deny",
+      "git push * -f*": "deny",
+      "git reset --hard*": "deny"
+    }
+  }
+}
