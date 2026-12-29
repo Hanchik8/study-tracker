@@ -201,6 +201,29 @@
     });
   }
 
+  function summarizeBySubject(tasks, todayStr) {
+    const list = Array.isArray(tasks) ? tasks : [];
+    const ref = isValidDateString(todayStr) ? todayStr : todayDateString();
+    return getSubjects(list)
+      .map(function (subject) {
+        const s = computeSummary(filterTasks(list, { subject: subject }), ref);
+        return {
+          subject: subject,
+          totalCount: s.totalCount,
+          doneCount: s.doneCount,
+          overdueCount: s.overdueCount,
+          totalWeight: s.totalWeight,
+          doneWeight: s.doneWeight,
+          progressPercent: s.progressPercent,
+          atRisk: s.overdueCount > 0
+        };
+      })
+      .sort(function (a, b) {
+        if (a.atRisk !== b.atRisk) return a.atRisk ? -1 : 1;
+        return a.subject.localeCompare(b.subject, "ru");
+      });
+  }
+
   function nextStatus(status) {
     if (status === "todo") return "review";
     if (status === "review") return "done";
@@ -238,6 +261,7 @@
     computeSummary: computeSummary,
     getSubjects: getSubjects,
     filterTasks: filterTasks,
+    summarizeBySubject: summarizeBySubject,
     nextStatus: nextStatus,
     parseStoredTasks: parseStoredTasks
   };

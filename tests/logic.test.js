@@ -137,3 +137,33 @@ describe("6. Фильтрация и нагрузка 1 000 записей", () 
     assert.ok(elapsed < 200, "Ожидалось < 200 мс, получилось " + elapsed.toFixed(1) + " мс");
   });
 });
+
+describe("7. Сводка прогресса по предметам (Урок 12 — цель summarizeBySubject)", () => {
+  it("возвращает пустой массив для пустого списка", () => {
+    assert.strictEqual(typeof L.summarizeBySubject, "function");
+    assert.deepStrictEqual(L.summarizeBySubject([], TODAY), []);
+  });
+
+  it("считает проценты и флаг риска atRisk по каждому предмету, ставя предметы с риском выше", () => {
+    const tasks = [
+      { id: "1", title: "Лаба 1", subject: "Алгоритмы", dueDate: "2026-12-27", weight: 30, status: "todo" },
+      { id: "2", title: "Лаба 2", subject: "Алгоритмы", dueDate: "2026-12-20", weight: 20, status: "done" },
+      { id: "3", title: "ДЗ 1", subject: "ОС", dueDate: "2027-01-05", weight: 50, status: "done" }
+    ];
+    const rows = L.summarizeBySubject(tasks, TODAY);
+    assert.strictEqual(rows.length, 2);
+    // Алгоритмы: 20 из 50 = 40%, просрочено 1 -> atRisk = true (идёт первым)
+    assert.strictEqual(rows[0].subject, "Алгоритмы");
+    assert.strictEqual(rows[0].totalCount, 2);
+    assert.strictEqual(rows[0].doneCount, 1);
+    assert.strictEqual(rows[0].overdueCount, 1);
+    assert.strictEqual(rows[0].totalWeight, 50);
+    assert.strictEqual(rows[0].doneWeight, 20);
+    assert.strictEqual(rows[0].progressPercent, 40);
+    assert.strictEqual(rows[0].atRisk, true);
+    // ОС: 50 из 50 = 100%, просрочено 0 -> atRisk = false
+    assert.strictEqual(rows[1].subject, "ОС");
+    assert.strictEqual(rows[1].progressPercent, 100);
+    assert.strictEqual(rows[1].atRisk, false);
+  });
+});
