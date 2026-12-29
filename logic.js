@@ -194,9 +194,15 @@
     const list = Array.isArray(tasks) ? tasks : [];
     const subject = opts && opts.subject ? opts.subject : "all";
     const status = opts && opts.status ? opts.status : "all";
+    const query = opts && typeof opts.query === "string" ? opts.query.trim().toLowerCase() : "";
     return list.filter(function (t) {
       if (subject !== "all" && t.subject !== subject) return false;
       if (status !== "all" && t.status !== status) return false;
+      if (query) {
+        const titleHit = String(t.title || "").toLowerCase().indexOf(query) !== -1;
+        const subjectHit = String(t.subject || "").toLowerCase().indexOf(query) !== -1;
+        if (!titleHit && !subjectHit) return false;
+      }
       return true;
     });
   }
