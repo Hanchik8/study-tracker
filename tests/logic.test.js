@@ -115,6 +115,17 @@ describe("6. Фильтрация и нагрузка 1 000 записей", () 
     assert.strictEqual(L.filterTasks(tasks, { subject: "ОС", status: "todo" }).length, 0);
   });
 
+  it("ищет без учёта регистра по названию и предмету, игнорирует пробелы по краям", () => {
+    const tasks = [
+      { id: "1", title: "Лаба 1: Графы", subject: "Алгоритмы", dueDate: "2027-01-02", weight: 20, status: "todo" },
+      { id: "2", title: "ДЗ 4: Потоки", subject: "Операционные системы", dueDate: "2027-01-03", weight: 30, status: "done" }
+    ];
+    assert.strictEqual(L.filterTasks(tasks, { query: "  графы " }).length, 1);
+    assert.strictEqual(L.filterTasks(tasks, { query: "СИСТЕМЫ" }).length, 1);
+    assert.strictEqual(L.filterTasks(tasks, { query: "несуществующее" }).length, 0);
+    assert.strictEqual(L.filterTasks(tasks, { query: "   " }).length, 2);
+  });
+
   it("обрабатывает 1 000 заданий быстрее 200 мс", () => {
     const tasks = [];
     for (let i = 0; i < 1000; i++) {
