@@ -122,6 +122,7 @@ describe("6. Фильтрация и нагрузка 1 000 записей", () 
     ];
     assert.strictEqual(L.filterTasks(tasks, { query: "  графы " }).length, 1);
     assert.strictEqual(L.filterTasks(tasks, { query: "СИСТЕМЫ" }).length, 1);
+    assert.strictEqual(L.filterTasks(tasks, { query: "Графы Алгоритмы" }).length, 0);
     assert.strictEqual(L.filterTasks(tasks, { query: "несуществующее" }).length, 0);
     assert.strictEqual(L.filterTasks(tasks, { query: "   " }).length, 2);
   });

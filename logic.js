@@ -199,8 +199,9 @@
       if (subject !== "all" && t.subject !== subject) return false;
       if (status !== "all" && t.status !== status) return false;
       if (query) {
-        const hay = (String(t.title || "") + " " + String(t.subject || "")).toLowerCase();
-        if (hay.indexOf(query) === -1) return false;
+        const titleHit = String(t.title || "").toLowerCase().indexOf(query) !== -1;
+        const subjectHit = String(t.subject || "").toLowerCase().indexOf(query) !== -1;
+        if (!titleHit && !subjectHit) return false;
       }
       return true;
     });

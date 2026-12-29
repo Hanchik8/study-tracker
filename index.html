@@ -574,17 +574,17 @@
 
   $("searchInput").addEventListener("input", function (e) {
     searchQuery = e.target.value;
-    render();
+    renderList(L.todayDateString());
   });
 
   $("subjectFilter").addEventListener("change", function (e) {
     selectedSubject = e.target.value;
-    render();
+    renderList(L.todayDateString());
   });
 
   $("statusFilter").addEventListener("change", function (e) {
     selectedStatus = e.target.value;
-    render();
+    renderList(L.todayDateString());
   });
 
   $("resetFiltersBtn").addEventListener("click", function () {
@@ -594,7 +594,7 @@
     $("searchInput").value = "";
     $("subjectFilter").value = "all";
     $("statusFilter").value = "all";
-    render();
+    renderList(L.todayDateString());
   });
 
   $("dateInput").value = L.todayDateString();

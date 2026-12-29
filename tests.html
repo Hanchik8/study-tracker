@@ -86,10 +86,27 @@
         L.parseStoredTasks("{broken").length === 0);
 
       const f1 = L.filterTasks([
-        { id: "1", title: "Л1", subject: "Алгоритмы", dueDate: "2027-01-02", weight: 20, status: "todo" },
-        { id: "2", title: "Л2", subject: "ОС", dueDate: "2027-01-03", weight: 30, status: "done" }
+        { id: "1", title: "Л1: Графы", subject: "Алгоритмы", dueDate: "2027-01-02", weight: 20, status: "todo" },
+        { id: "2", title: "Л2: Потоки", subject: "ОС", dueDate: "2027-01-03", weight: 30, status: "done" }
       ], { subject: "Алгоритмы", status: "all" });
       check("Фильтрация по предмету оставляет только «Алгоритмы»", f1.length === 1 && f1[0].id === "1");
+
+      const fSearch = L.filterTasks([
+        { id: "1", title: "Л1: Графы", subject: "Алгоритмы", dueDate: "2027-01-02", weight: 20, status: "todo" },
+        { id: "2", title: "Л2: Потоки", subject: "ОС", dueDate: "2027-01-03", weight: 30, status: "done" }
+      ], { query: "графы" });
+      const fCross = L.filterTasks([
+        { id: "1", title: "Л1: Графы", subject: "Алгоритмы", dueDate: "2027-01-02", weight: 20, status: "todo" }
+      ], { query: "Графы Алгоритмы" });
+      check("Поиск query работает без учёта регистра и без ложного совпадения на стыке полей", fSearch.length === 1 && fCross.length === 0);
+
+      const subjRows = L.summarizeBySubject([
+        { id: "1", title: "Л1", subject: "Алгоритмы", dueDate: "2026-12-27", weight: 30, status: "todo" },
+        { id: "2", title: "Л2", subject: "Алгоритмы", dueDate: "2026-12-20", weight: 20, status: "done" },
+        { id: "3", title: "ДЗ", subject: "ОС", dueDate: "2027-01-05", weight: 50, status: "done" }
+      ], TODAY);
+      check("Сводка по предметам: Алгоритмы 40% (Риск) выше ОС 100%",
+        subjRows.length === 2 && subjRows[0].subject === "Алгоритмы" && subjRows[0].progressPercent === 40 && subjRows[0].atRisk === true && subjRows[1].progressPercent === 100);
 
       const sumEl = document.getElementById("summary");
       sumEl.className = "summary " + (failed === 0 ? "ok" : "bad");
